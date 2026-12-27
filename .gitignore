@@ -1,0 +1,34 @@
+# Signing key and secrets: never publish
+*.jks
+*.keystore
+keystore.properties
+*.pem
+*.key
+.env
+.env.*
+
+# Builds and downloads (attached to GitHub Releases instead)
+/build/
+/release/
+/android/build/
+*.apk
+*.idsig
+*.zip
+*.exe
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Root copy for GitHub's settings page; the README uses docs/images/
+/social-preview.png
