@@ -244,19 +244,6 @@ def type_text(text):
         _send(seq[k:k + 200])
 
 
-def release_all():
-    """Safety: release buttons and modifiers (e.g. phone disconnected mid-drag)."""
-    seq = []
-    for b in ("left", "right", "middle"):
-        if user32.GetAsyncKeyState({"left": 1, "right": 2, "middle": 4}[b]) & 0x8000:
-            seq.append(_mouse(_BTN[b][1]))
-    for m in MODIFIERS:
-        vk = VK[m]
-        if user32.GetAsyncKeyState(vk) & 0x8000:
-            seq.append(_key_input(vk, True))
-    _send(seq)
-
-
 # --------------------------------------------------------------------------
 # Cursor shape
 # --------------------------------------------------------------------------

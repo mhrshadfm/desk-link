@@ -162,8 +162,25 @@ class Session:
                 return m.index
         return 0
 
+    def hold(self, kind, name, down):
+        """Presses or releases a mouse button or a key, and remembers which phone holds it."""
+        (winctl.mouse_button if kind == "button" else winctl.key_event)(name, down)
+        if down:
+            self.server.held[kind, name] = self
+        else:
+            self.server.held.pop((kind, name), None)
+
+    def let_go(self):
+        """Releases what this phone still holds. Whoever sits at the PC or uses another phone keeps theirs."""
+        for (kind, name), owner in list(self.server.held.items()):
+            if owner is self:
+                self.hold(kind, name, False)
+
     # ---- main ----------------------------------------------------------
     async def run(self, first):
+        for old in set(self.server.held.values()):
+            if (old.ip, old.device) == (self.ip, self.device):
+                old.let_go()  # this phone is back before its lost connection timed out
         cfg = first.get("cfg") or {}
         self.streamer.configure(**{k: cfg.get(k) for k in ("maxw", "maxh", "q", "fps")})
         await self.send_json({"t": "auth_ok", "name": self.server.cfg["name"],
@@ -197,10 +214,7 @@ class Session:
         self.streamer.stop()
         for t in self.tasks:
             t.cancel()
-        try:
-            winctl.release_all()
-        except Exception:
-            pass
+        self.let_go()
         log.info("Phone disconnected: %s (%s)", self.device, self.ip)
 
     async def handle(self, m):
@@ -216,11 +230,11 @@ class Session:
         elif t == "md":
             if "x" in m:
                 winctl.mouse_move(*self.to_screen(m["x"], m["y"]))
-            winctl.mouse_button(m.get("b", "left"), True)
+            self.hold("button", str(m.get("b", "left")), True)
         elif t == "mu":
             if "x" in m:
                 winctl.mouse_move(*self.to_screen(m["x"], m["y"]))
-            winctl.mouse_button(m.get("b", "left"), False)
+            self.hold("button", str(m.get("b", "left")), False)
         elif t == "click":
             if "x" in m:
                 winctl.mouse_move(*self.to_screen(m["x"], m["y"]))
@@ -230,9 +244,9 @@ class Session:
         elif t == "key":
             winctl.key_tap(str(m.get("k", "")), tuple(m.get("mods") or ()))
         elif t == "kd":
-            winctl.key_event(str(m.get("k", "")), True)
+            self.hold("key", str(m.get("k", "")), True)
         elif t == "ku":
-            winctl.key_event(str(m.get("k", "")), False)
+            self.hold("key", str(m.get("k", "")), False)
         elif t == "text":
             winctl.type_text(str(m.get("s", ""))[:4000])
         elif t == "act":
@@ -330,6 +344,7 @@ class DeskLinkServer:
         self.port = int(cfg["port"])
         self.hub = CaptureHub()
         self.sessions = set()
+        self.held = {}  # mouse buttons and keys that phones hold down now, and whose they are
         self.keep_awake = winctl.KeepAwake()
         self.fails = {}
         self.remote_ip = ""  # this PC's Tailscale address, when it has one
