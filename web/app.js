@@ -699,8 +699,10 @@ function keysWithMods(k, extra) {
 }
 function typeText(s) {
   if (!s) return;
-  if (sticky.size) {
-    for (const ch of s) keysWithMods(ch === '\n' ? 'enter' : ch === ' ' ? 'space' : ch.toLowerCase());
+  if (sticky.size) { // goes with the first character only
+    const [ch] = s;
+    keysWithMods(ch === '\n' ? 'enter' : ch === ' ' ? 'space' : ch.toLowerCase());
+    typeText(s.slice(ch.length));
     return;
   }
   const parts = s.split('\n');
