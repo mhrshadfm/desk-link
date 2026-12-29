@@ -664,17 +664,25 @@ function upTwo() {
 }
 
 // ---- real mouse (when the client is opened in a desktop browser)
-const MB = ['left', 'middle', 'right'];
+// Browsers report only the first button pressed as "down" and the last one released as "up", so compare which are held.
+const MB = [[1, 'left'], [2, 'right'], [4, 'middle']]; // Back and Forward stay with the browser
+let held = 0;
+function mouseButtons(e) {
+  const n = toNorm(e.clientX, e.clientY);
+  for (const [bit, b] of MB) {
+    if ((e.buttons ^ held) & bit) sendNow({ t: e.buttons & bit ? 'md' : 'mu', b, x: n.x, y: n.y });
+  }
+  held = e.buttons & 7;
+}
 function mouseDown(e) {
   stage.setPointerCapture(e.pointerId);
-  const n = toNorm(e.clientX, e.clientY);
-  sendNow({ t: 'md', b: MB[e.button] || 'left', x: n.x, y: n.y });
+  mouseButtons(e);
 }
-function mouseMove(e) { out.mm = toNorm(e.clientX, e.clientY); }
-function mouseUp(e) {
-  const n = toNorm(e.clientX, e.clientY);
-  sendNow({ t: 'mu', b: MB[e.button] || 'left', x: n.x, y: n.y });
+function mouseMove(e) {
+  out.mm = toNorm(e.clientX, e.clientY);
+  if (held) mouseButtons(e);
 }
+function mouseUp(e) { if (held) mouseButtons(e); }
 function onWheel(e) {
   e.preventDefault();
   const k = e.deltaMode === 1 ? 40 : 1.2;
