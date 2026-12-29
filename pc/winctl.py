@@ -217,7 +217,11 @@ def key_tap(name, mods=()):
     vk = _vk_for(name)
     if vk is None:
         return False
-    mods = [m for m in MODIFIERS if m in (mods or ())]
+    mods = set(mods or ())
+    if len(name) == 1 and not name.isalnum():
+        need = user32.VkKeyScanW(name) >> 8  # % is Shift + 5 on many keyboards
+        mods.update(m for bit, m in ((1, "shift"), (2, "ctrl"), (4, "alt")) if need & bit)
+    mods = [m for m in MODIFIERS if m in mods]
     seq = [_key_input(VK[m], False) for m in mods]
     seq += [_key_input(vk, False), _key_input(vk, True)]
     seq += [_key_input(VK[m], True) for m in reversed(mods)]
