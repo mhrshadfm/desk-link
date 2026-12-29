@@ -672,6 +672,7 @@ def clipboard_get():
 
 def clipboard_set(text):
     import win32clipboard as cb
+    text = text.replace("\r\n", "\n").replace("\n", "\r\n")  # what Windows expects; phones use \n
     for _ in range(10):
         try:
             cb.OpenClipboard()
