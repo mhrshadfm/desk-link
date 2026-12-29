@@ -28,8 +28,9 @@ def setup_logging():
 
 def already_running(port):
     """If another copy is running, ask it to show its window and return True."""
+    direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a proxy can't reach this PC's own address
     try:
-        with urllib.request.urlopen("http://127.0.0.1:%d/api/show" % port, timeout=1.5) as r:
+        with direct.open("http://127.0.0.1:%d/api/show" % port, timeout=1.5) as r:
             return r.status == 200
     except Exception:
         return False
