@@ -143,13 +143,22 @@ _BTN = {
 }
 
 
+def _events(button):
+    """The down and up event for a button. SendInput presses the physical one, before Windows swaps them for left-handers."""
+    if button not in _BTN:
+        button = "left"
+    if user32.GetSystemMetrics(23):  # SM_SWAPBUTTON
+        button = {"left": "right", "right": "left"}.get(button, button)
+    return _BTN[button]
+
+
 def mouse_button(button, down):
-    d, u = _BTN.get(button, _BTN["left"])
+    d, u = _events(button)
     _send([_mouse(d if down else u)])
 
 
 def mouse_click(button="left", count=1):
-    d, u = _BTN.get(button, _BTN["left"])
+    d, u = _events(button)
     seq = []
     for _ in range(max(1, min(3, count))):
         seq += [_mouse(d), _mouse(u)]
