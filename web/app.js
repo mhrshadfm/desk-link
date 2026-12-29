@@ -705,7 +705,7 @@ function typeText(s) {
   }
   const parts = s.split('\n');
   parts.forEach((part, i) => {
-    if (part) send({ t: 'text', s: part });
+    for (const piece of part.match(/.{1,4000}/gsu) || []) send({ t: 'text', s: piece }); // the PC types at most 4000 characters per message
     if (i < parts.length - 1) send({ t: 'key', k: 'enter' });
   });
 }
@@ -815,6 +815,7 @@ async function sendClipboard() {
   const s = await readPhoneClipboard();
   if (s === null) { toast("Can't read the phone clipboard here"); return; }
   if (!s) { toast('Phone clipboard is empty'); return; }
+  if (s.length > 200000) { toast('This text is too long to send. The limit is 200,000 characters.', 4000); return; }
   send({ t: 'clip_set', s });
 }
 async function setPhoneClipboard(s) {
