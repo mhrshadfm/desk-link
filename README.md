@@ -145,6 +145,12 @@ Built with Python 3.14. The APK needs a JDK and the Android SDK (build-tools and
 
 ---
 
+## Contributing
+
+Found a bug or have an idea? [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report it, run the project from source and send a change.
+
+---
+
 ## Author & License
 
 - **Creator & Owner:** [@mhrshadfm](https://www.instagram.com/mhrshadfm/)
