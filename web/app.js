@@ -818,10 +818,11 @@ async function sendClipboard() {
   send({ t: 'clip_set', s });
 }
 async function setPhoneClipboard(s) {
+  if (!s) { toast('There is no text on the PC clipboard'); return; } // a picture or a file: keep what the phone has
   let ok = false;
   try { if (native) { native.setClipboard(s); ok = true; } } catch (e) { /* ignore */ }
   if (!ok) { try { await navigator.clipboard.writeText(s); ok = true; } catch (e) { /* ignore */ } }
-  toast(ok ? (s ? 'PC clipboard copied to phone' : 'PC clipboard is empty') : "Couldn't access the phone clipboard");
+  toast(ok ? 'PC clipboard copied to phone' : "Couldn't access the phone clipboard");
 }
 
 // ================================================================== APPS (taskbar)
