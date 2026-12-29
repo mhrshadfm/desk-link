@@ -55,6 +55,9 @@ class Config(dict):
         if not self.get("pin"):
             self["pin"] = new_pin()
             changed = True
+        elif not isinstance(self["pin"], str):  # typed into the file without quotes
+            self["pin"] = str(self["pin"])
+            changed = True
         if not self.get("server_id"):
             self["server_id"] = uuid.uuid4().hex[:12]
             changed = True
