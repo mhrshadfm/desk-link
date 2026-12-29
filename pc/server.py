@@ -82,7 +82,8 @@ class _Discovery(asyncio.DatagramProtocol):
         self.transport = transport
 
     def datagram_received(self, data, addr):
-        if not data.startswith(DISCOVER_MAGIC):
+        # Phones search with a broadcast, which stays in the home network, so nobody else needs an answer.
+        if not data.startswith(DISCOVER_MAGIC) or not address_allowed(addr[0], "", ""):
             return
         reply = _dumps({"app": APP_NAME, "v": VERSION, "name": self.server.cfg["name"],
                         "id": self.server.cfg["server_id"], "port": self.server.port})
