@@ -175,6 +175,8 @@ class Session:
 
     def hold(self, kind, name, down):
         """Presses or releases a mouse button or a key, and remembers which phone holds it."""
+        if down and self.closed:  # nobody would release it any more
+            return
         (winctl.mouse_button if kind == "button" else winctl.key_event)(name, down)
         if down:
             self.server.held[kind, name] = self
@@ -412,6 +414,17 @@ class DeskLinkServer:
             for s in list(self.sessions):
                 asyncio.ensure_future(s.close())
         self.call(go)
+
+    def release_held(self):
+        """Lets go of what phones hold down, because the program is about to end. Waits until that is done."""
+        async def go():
+            for s in list(self.sessions):
+                await s.cleanup()
+        if self.loop and self.loop.is_running():
+            try:
+                asyncio.run_coroutine_threadsafe(go(), self.loop).result(3)
+            except Exception:
+                log.exception("could not release the mouse and keyboard")
 
     def set_pin(self, pin):
         self.cfg["pin"] = pin

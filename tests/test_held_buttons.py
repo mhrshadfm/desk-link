@@ -52,6 +52,7 @@ class HeldButtonsTest(unittest.IsolatedAsyncioTestCase):
     async def connect(self, ip="192.168.1.30", device="Phone"):
         phone = PhoneSocket()
         session = server.Session(self.pc, phone, ip, device)
+        self.pc.sessions.add(session)
         phone.task = asyncio.create_task(session.run({}))
         await asyncio.sleep(0.01)
         return phone
@@ -92,6 +93,21 @@ class HeldButtonsTest(unittest.IsolatedAsyncioTestCase):
         await self.send(new, {"t": "md", "b": "left"})
         await self.hang_up(old)  # noticed now, in the middle of the next drag
         self.assertEqual(self.done, ["left down", "left up", "left down"])
+
+    async def test_quitting_on_the_pc_during_a_drag(self):
+        self.pc.loop = asyncio.get_running_loop()
+        first, second = await self.connect(), await self.connect("192.168.1.31", "Tablet")
+        await self.send(first, {"t": "md", "b": "left"}, {"t": "kd", "k": "shift"})
+        await self.send(second, {"t": "md", "b": "right"})
+        await asyncio.to_thread(self.pc.release_held)  # the window runs in another thread than the server
+        self.assertEqual(self.done[:3], ["left down", "shift down", "right down"])
+        self.assertEqual(sorted(self.done[3:]), ["left up", "right up", "shift up"])
+        await self.send(first, {"t": "md", "b": "left"})  # still on its way when the program ends
+        self.assertEqual(len(self.done), 6)
+
+    async def test_quitting_when_the_server_never_started(self):
+        self.pc.release_held()
+        self.assertEqual(self.done, [])
 
 
 if __name__ == "__main__":

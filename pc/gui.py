@@ -431,3 +431,4 @@ class App:
 
     def run(self):
         self.root.mainloop()
+        self.server.release_held()
