@@ -874,7 +874,16 @@ function winAction(w, a) {
   }
 }
 
+let onDock = false; // a finger is on the dock: drawing it again now would lose the tap
+dock.addEventListener('pointerdown', () => { onDock = true; });
+['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => {
+  if (!onDock) return;
+  onDock = false;
+  renderWindows();
+}));
+
 function renderWindows() {
+  if (onDock) return;
   // dock
   dock.innerHTML = '';
   if (!wins.length) {
