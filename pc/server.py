@@ -481,6 +481,10 @@ class DeskLinkServer:
         except (asyncio.TimeoutError, ValueError):
             await ws.close()
             return ws
+        if self._blocked(ip):  # by other connections, since this one was opened
+            await ws.send_str(_dumps({"t": "auth_fail", "reason": "blocked"}))
+            await ws.close()
+            return ws
         pin = str(first.get("pin", ""))
         if first.get("t") != "auth" or not hmac.compare_digest(pin.encode(), self.cfg["pin"].encode()):
             self._failed(ip)
