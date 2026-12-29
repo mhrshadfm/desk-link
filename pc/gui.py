@@ -55,6 +55,15 @@ def set_autostart(on):
                 pass
 
 
+def update_autostart():
+    """Start with Windows was switched on for a DeskLink.exe in another folder: from now on it starts this one."""
+    if getattr(sys, "frozen", False) and get_autostart():
+        try:
+            set_autostart(True)
+        except OSError as e:
+            log.warning("Could not update the startup setting: %s", e)
+
+
 def firewall_status():
     """Returns 'ok', 'blocked' or 'missing' for inbound connections to Desk Link."""
     prog = sys.executable if getattr(sys, "frozen", False) else ""
@@ -112,6 +121,7 @@ class App:
         logging.getLogger("desklink").addHandler(QueueLogHandler(self.events))
         self.tray = None
         self.quitting = False
+        update_autostart()
 
         self.root = tk.Tk()
         self.root.title(APP_TITLE)
