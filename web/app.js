@@ -87,6 +87,7 @@ let raceTimers = [];
 let away = false;       // connected through Tailscale instead of the home network
 let toldAway = false;
 let wrongPc = false;    // a different PC answered at the saved address
+let pcId = '';          // the PC that is checking the PIN
 
 const isRemote = (h) => /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) || /\.ts\.net$/i.test(h);
 
@@ -160,6 +161,7 @@ function dial(host, myGen, lost) {
     if (!m || m.t !== 'hello') { fail(false); return; }
     if (conn.id && m.id !== conn.id) { fail(true); return; }
     dropRace(sock);
+    pcId = m.id;
     use(sock, host, myGen);
   };
 }
@@ -286,6 +288,7 @@ function onJson(m) {
         showConnect('Too many wrong PINs. Wait 2 minutes, then try again.');
       } else {
         conn.pin = '';
+        delete pins[pcId]; // it has a new one, so the old one must not be tried again
         persist();
         showConnect('Wrong PIN. Use the PIN shown in the Desk Link window on your PC.');
       }
