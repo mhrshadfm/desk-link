@@ -105,6 +105,7 @@ class Session:
         self.wins_evt = asyncio.Event()
         self.mons = server.hub.monitors()
         self.mon = self.mons[0]
+        self.screens = [dict(vars(m)) for m in self.mons]  # as last seen; the capture changes its own Monitor by itself
         self.streamer = FrameStreamer(self._send_bytes_blocking, self._stream_error)
 
     # ---- sending -------------------------------------------------------
@@ -157,11 +158,20 @@ class Session:
         self.streamer.set_capturer(self.server.hub.get(self.mon))
         await self.send_json({"t": "mon", "i": index, "list": self.mons_json()})
 
+    async def follow_screens(self):
+        """A screen got another size or place, or was plugged in or out: click in the right spot and tell the phone."""
+        mons = self.server.hub.monitors()
+        now = [dict(vars(m)) for m in mons]
+        if not mons or now == self.screens:
+            return
+        self.screens = now
+        await self.set_monitor(next((m.index for m in mons if m.device == self.mon.device), 0))
+
     def mon_index_for(self, hmon):
         for m in self.mons:
             if m.hmon == hmon:
                 return m.index
-        return 0
+        return self.mon.index
 
     # ---- main ----------------------------------------------------------
     async def run(self, first):
@@ -293,6 +303,7 @@ class Session:
         last_sig = None
         while not self.closed:
             try:
+                await self.follow_screens()
                 wins = await asyncio.to_thread(winctl.list_windows)
                 out = []
                 for w in wins:
