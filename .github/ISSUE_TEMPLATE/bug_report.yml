@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in Desk Link doesn't work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for reporting a problem. Please check first that you use the [latest version](https://github.com/mhrshadfm/desk-link/releases/latest).\n\n**Please remove your PIN and your PC's address from texts and screenshots.**"
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened?"
+      description: "And what did you expect instead?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can I make it happen again?"
+      description: "Step by step, starting from opening it"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Desk Link version"
+      placeholder: "For example 1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: "Windows version"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: "Phone and Android version"
+      placeholder: "For example Pixel 8, Android 15. Write \"browser\" if you don't use the app"
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: "How were you connected?"
+      options:
+        - "Home Wi-Fi"
+        - "Tailscale"
+        - "Both, or not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: "Screenshots or anything else"
+      description: "You can drag pictures into this box"
+    validations:
+      required: false
