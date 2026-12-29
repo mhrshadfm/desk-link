@@ -710,16 +710,17 @@ function typeText(s) {
   });
 }
 function resetKb() { kb.value = SENTINEL; prevVal = SENTINEL; try { kb.setSelectionRange(SENTINEL.length, SENTINEL.length); } catch (e) { /* ignore */ } }
+// What one Backspace deletes on the PC: an emoji goes as a whole, however many characters it is made of.
+const STEPS = /\p{RI}\p{RI}|\p{Emoji}(?:\p{EMod}|\uFE0F\u20E3?)?(?:\u200D\p{Emoji}(?:\p{EMod}|\uFE0F)?)*|[^]/gu;
 function syncKb() {
   const v = kb.value;
   if (v === prevVal) return;
+  const was = prevVal.match(STEPS) || [];
+  const is = v.match(STEPS) || [];
   let i = 0;
-  const max = Math.min(v.length, prevVal.length);
-  while (i < max && v[i] === prevVal[i]) i++;
-  const del = prevVal.length - i;
-  const ins = v.slice(i);
-  for (let k = 0; k < del; k++) keysWithMods('backspace');
-  typeText(ins);
+  while (i < is.length && i < was.length && is[i] === was[i]) i++;
+  for (let k = i; k < was.length; k++) keysWithMods('backspace');
+  typeText(is.slice(i).join(''));
   prevVal = v;
   if (!composing && (v.length < 4 || v.length > 80 || v.endsWith('\n'))) resetKb();
 }
