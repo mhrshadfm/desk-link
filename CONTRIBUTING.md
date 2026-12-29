@@ -27,7 +27,14 @@ This runs the PC app from source. The README explains how to build `DeskLink.exe
 
 ## Test your change
 
-There are no automated tests yet. Please try your change with a phone, or with a browser on another device at `http://<PC address>:47800`, and say in the pull request what you tried.
+Small tests cover the parts that need no phone. They don't start Desk Link or touch your mouse, keyboard or clipboard. The second line needs [Node.js](https://nodejs.org) 22 or newer.
+
+```powershell
+python -m unittest discover -s tests
+node --test "tests/*.test.js"
+```
+
+They can't replace a real try. Please also try your change with a phone, or with a browser on another device at `http://<PC address>:47800`, and say in the pull request what you tried.
 
 ## Please keep
 
